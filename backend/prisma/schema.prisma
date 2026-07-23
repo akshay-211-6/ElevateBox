@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  role      String
+  documents Document[] @relation("UserDocuments")
+  auditLogs AuditLog[] @relation("UserAuditLogs")
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Document {
+  id        String     @id @default(uuid())
+  title     String
+  body      String
+  status    String
+  authorId  String
+  version   Int        @default(1)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  author    User       @relation("UserDocuments", fields: [authorId], references: [id], onDelete: Cascade)
+  auditLogs AuditLog[] @relation("DocumentAuditLogs")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  documentId String
+  actorId    String
+  action     String
+  oldStatus  String?
+  newStatus  String?
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  document   Document @relation("DocumentAuditLogs", fields: [documentId], references: [id], onDelete: Cascade)
+  actor      User     @relation("UserAuditLogs", fields: [actorId], references: [id], onDelete: Cascade)
+}

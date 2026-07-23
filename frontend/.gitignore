@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+!.env.example
+
+# Logs
+*.log
